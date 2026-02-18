@@ -19,7 +19,7 @@ export class ProductsController {
   }
 
   @MessagePattern('findOneProduct')
-  findOne(@Payload() id: number) {
+  findOne(@Payload() id: string) {
     return this.productsService.findOne(id);
   }
 
@@ -29,7 +29,7 @@ export class ProductsController {
   }
 
   @MessagePattern('removeProduct')
-  remove(@Payload() id: number) {
+  remove(@Payload() id: string) {
     return this.productsService.remove(id);
   }
 }

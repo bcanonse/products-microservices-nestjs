@@ -3,6 +3,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 import { CreateProductDto, UpdateProductDto } from '@products/dto';
 import { ProductsService } from '@products/products.service';
+import { PaginationDto } from '@src/common/dto';
 
 @Controller()
 export class ProductsController {
@@ -14,8 +15,8 @@ export class ProductsController {
   }
 
   @MessagePattern('findAllProducts')
-  findAll() {
-    return this.productsService.findAll();
+  findAll(@Payload() paginationDto: PaginationDto) {
+    return this.productsService.findAll(paginationDto);
   }
 
   @MessagePattern('findOneProduct')

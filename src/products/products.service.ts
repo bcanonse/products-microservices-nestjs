@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { CreateProductDto, UpdateProductDto } from '@products/dto';
+import { PaginationDto } from '@src/common/dto';
 
 @Injectable()
 export class ProductsService {
@@ -12,7 +12,10 @@ export class ProductsService {
     return 'This action adds a new product';
   }
 
-  findAll() {
+  findAll(paginationDto: PaginationDto) {
+    this._logger.log(
+      `Finding all products with pagination: ${JSON.stringify(paginationDto)}`,
+    );
     return `This action returns all products`;
   }
 

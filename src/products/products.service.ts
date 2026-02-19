@@ -1,22 +1,53 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { InjectRepository } from '@nestjs/typeorm';
+
+import { Repository } from 'typeorm';
+
 import { CreateProductDto, UpdateProductDto } from '@products/dto';
+import { Product } from '@products/entities';
 import { PaginationDto } from '@src/common/dto';
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly _logger: Logger) {}
+  constructor(
+    private readonly _logger: Logger,
+    @InjectRepository(Product)
+    private readonly _productRepository: Repository<Product>,
+  ) {}
 
   create(createProductDto: CreateProductDto) {
     this._logger.log(`Creating product with name: ${createProductDto.name}`);
     return 'This action adds a new product';
   }
 
-  findAll(paginationDto: PaginationDto) {
+  async findAll(paginationDto: PaginationDto) {
+    const { limit, skip } = paginationDto;
+
+    const [products, total] = await this._productRepository
+      .createQueryBuilder('product')
+      .offset(skip)
+      .limit(limit)
+      .getManyAndCount();
+
+    const totalPages = Math.ceil(total / limit!);
+    const hasPreviousPage = paginationDto.page! > 1;
+    const hasNextPage = paginationDto.page! < totalPages;
     this._logger.log(
-      `Finding all products with pagination: ${JSON.stringify(paginationDto)}`,
+      `Retrieved products - Page: ${paginationDto.page}, Limit: ${paginationDto.limit}, Total Pages: ${totalPages}`,
     );
-    return `This action returns all products`;
+
+    return {
+      data: products,
+      metadata: {
+        total,
+        totalPages,
+        page: paginationDto.page,
+        limit: paginationDto.limit,
+        hasPreviousPage,
+        hasNextPage,
+      },
+    };
   }
 
   findOne(id: string) {

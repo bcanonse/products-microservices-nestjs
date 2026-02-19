@@ -21,4 +21,9 @@ export class PaginationDto {
   @IsOptional()
   @Type(() => Number)
   limit?: number = 10;
+
+  get skip(): number {
+    if (!this.page || !this.limit) return 0;
+    return (this.page - 1) * this.limit;
+  }
 }

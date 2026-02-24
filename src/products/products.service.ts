@@ -1,5 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 
+import { RpcException } from '@nestjs/microservices';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Repository } from 'typeorm';
@@ -50,8 +51,19 @@ export class ProductsService {
     };
   }
 
-  findOne(id: string) {
-    return `This action returns a #${id} product`;
+  async findOne(id: string): Promise<Product> {
+    const product = await this._productRepository.findOneBy({ id });
+
+    if (!product) {
+      this._logger.warn(`Product with id ${id} not found`);
+      throw new RpcException({
+        status: HttpStatus.NOT_FOUND,
+        message: `Product with id ${id} not found`,
+      });
+    }
+
+    this._logger.log(`Retrieved product with id ${id}`);
+    return product;
   }
 
   update(id: string, updateProductDto: UpdateProductDto) {

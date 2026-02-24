@@ -16,10 +16,10 @@ export class CreateProductDto {
   @IsDefined()
   public readonly name: string;
 
-  @ApiProperty({ description: 'The amount of the product' })
+  @ApiProperty({ description: 'The price of the product' })
   @Type(() => Number)
   @IsDefined()
   @IsNumber({ allowNaN: false, allowInfinity: false, maxDecimalPlaces: 2 })
   @Min(0.01)
-  public readonly amount: number;
+  public readonly price: number;
 }

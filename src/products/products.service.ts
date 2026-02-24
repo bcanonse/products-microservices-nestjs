@@ -4,6 +4,7 @@ import { RpcException } from '@nestjs/microservices';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Repository } from 'typeorm';
+import { v4 as uuidv4 } from 'uuid';
 
 import { CreateProductDto, UpdateProductDto } from '@products/dto';
 import { Product } from '@products/entities';
@@ -18,8 +19,13 @@ export class ProductsService {
   ) {}
 
   create(createProductDto: CreateProductDto) {
+    const product = this._productRepository.create({
+      id: uuidv4(),
+      ...createProductDto,
+    });
+
     this._logger.log(`Creating product with name: ${createProductDto.name}`);
-    return 'This action adds a new product';
+    return this._productRepository.save(product);
   }
 
   async findAll(paginationDto: PaginationDto) {
@@ -66,12 +72,22 @@ export class ProductsService {
     return product;
   }
 
-  update(id: string, updateProductDto: UpdateProductDto) {
+  async update(id: string, updateProductDto: UpdateProductDto) {
+    const product = await this.findOne(id);
+
+    const updateProduct = this._productRepository.merge(
+      product,
+      updateProductDto,
+    );
+
     this._logger.log(`Updated product with name ${updateProductDto.name}`);
-    return `This action updates a #${id} product`;
+    return this._productRepository.save(updateProduct);
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} product`;
+  async remove(id: string) {
+    const product = await this.findOne(id);
+
+    this._logger.log(`Removed product with id ${id}`);
+    return this._productRepository.remove(product);
   }
 }
